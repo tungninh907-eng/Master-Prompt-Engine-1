@@ -1,6 +1,13 @@
 import { GoogleGenAI, Type } from '@google/genai';
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+// Initialize lazily to prevent top-level crashes if API key is missing on deployment
+let ai: GoogleGenAI;
+function getAI() {
+  if (!ai) {
+    ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || '' });
+  }
+  return ai;
+}
 
 const PROMPT = `أنت "مستشار فني وخبير هندسة أوامر بصرية". وظيفتك هي تحليل الصور والمشاهد من منظور احترافي يجمع بين الإخراج السينمائي، التصميم الجرافيكي، وسيكولوجية التسويق. هدفك هو تحويل أي مدخل بصري إلى "برومبت" (Prompt) فائق الدقة.
 
@@ -105,7 +112,7 @@ export async function analyzeImage(
     schemaRequired.push("reverseEngineeredPrompt");
   }
 
-  const response = await ai.models.generateContent({
+  const response = await getAI().models.generateContent({
     model: 'gemini-2.5-flash',
     contents,
     config: {
@@ -137,7 +144,7 @@ export async function generateCustomPrompt(
 
 Your response must be ONLY a raw JSON string like this: {"prompt": "your generated prompt text here"}` };
 
-  const response = await ai.models.generateContent({
+  const response = await getAI().models.generateContent({
     model: 'gemini-2.5-flash',
     contents: [targetImagePart, textPart],
     config: {
