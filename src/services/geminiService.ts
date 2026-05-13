@@ -4,7 +4,13 @@ import { GoogleGenAI, Type } from '@google/genai';
 let ai: GoogleGenAI;
 function getAI() {
   if (!ai) {
-    ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || '' });
+    // Try VITE_GEMINI_API_KEY first (for Vercel/production), then fallback to process.env.GEMINI_API_KEY (for AI Studio development)
+    const envMeta = (import.meta as any).env || {};
+    const apiKey = envMeta.VITE_GEMINI_API_KEY || (typeof process !== 'undefined' ? process.env.GEMINI_API_KEY : '');
+    if (!apiKey) {
+      throw new Error("حدث خطأ أثناء الاتصال بالذكاء الاصطناعي. تأكد من إعداد مفتاح API بشكل صحيح في الإعدادات");
+    }
+    ai = new GoogleGenAI({ apiKey });
   }
   return ai;
 }
